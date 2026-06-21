@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة المهام - MVP</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: #f0f4f8;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+        
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        
+        .input-group input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+        
+        .btn-success {
+            background: #2ecc71;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #27ae60;
+        }
+        
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        
+        .btn-warning {
+            background: #f39c12;
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background: #e67e22;
+        }
+        
+        .ai-btn {
+            background: #9b59b6;
+            color: white;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+        
+        .ai-btn:hover {
+            background: #8e44ad;
+        }
+        
+        .task-list {
+            list-style: none;
+        }
+        
+        .task-item {
+            background: #f8f9fa;
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+            border-right: 5px solid #bdc3c7;
+        }
+        
+        .task-item.priority-1 {
+            border-right-color: #e74c3c;
+            background: #fde8e8;
+        }
+        
+        .task-item.priority-2 {
+            border-right-color: #e67e22;
+            background: #fdf0e0;
+        }
+        
+        .task-item.priority-3 {
+            border-right-color: #f1c40f;
+            background: #fef9e7;
+        }
+        
+        .task-item.priority-4 {
+            border-right-color: #2ecc71;
+            background: #eafaf1;
+        }
+        
+        .task-item.priority-5 {
+            border-right-color: #3498db;
+            background: #ebf5fb;
+        }
+        
+        .task-item.completed {
+            opacity: 0.6;
+            text-decoration: line-through;
+        }
+        
+        .task-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex: 1;
+        }
+        
+        .task-title {
+            font-size: 16px;
+            font-weight: 500;
+        }
+        
+        .task-priority {
+            background: #2c3e50;
+            color: white;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .task-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .task-actions .btn {
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            color: #95a5a6;
+            padding: 40px 0;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #ecf0f1;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+        
+        .badge {
+            background: #3498db;
+            color: white;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px;
+            }
+            .task-item {
+                flex-direction: column;
+                gap: 10px;
+                align-items: stretch;
+            }
+            .task-actions {
+                justify-content: center;
+            }
+            .input-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📋 مدير المهام الذكي</h1>
+        <p class="subtitle">باستخدام الذكاء الاصطناعي لترتيب الأولويات</p>
+        
+        <div class="input-group">
+            <input type="text" id="taskInput" placeholder="اكتب مهمة جديدة..." />
+            <button class="btn btn-primary" onclick="addTask()">➕ إضافة</button>
+        </div>
+
+        <button class="btn ai-btn" onclick="prioritizeTasks()">
+            🤖 تفعيل الذكاء الاصطناعي (ترتيب الأولويات)
+        </button>
+
+        <ul class="task-list" id="taskList">
+            <li class="empty-state">📭 لا توجد مهام. أضف مهمتك الأولى!</li>
+        </ul>
+
+        <div class="stats">
+            <span>📊 عدد المهام: <span id="totalTasks">0</span></span>
+            <span>✅ المنجزة: <span id="completedTasks">0</span></span>
+            <span>⏳ المتبقية: <span id="pendingTasks">0</span></span>
+        </div>
+    </div>
+
+    <script>
+        // جلب المهام من الخادم
+        async function loadTasks() {
+            try {
+                const response = await fetch('/api/tasks');
+                const tasks = await response.json();
+                renderTasks(tasks);
+            } catch (error) {
+                console.error('خطأ في جلب المهام:', error);
+            }
+        }
+
+        // عرض المهام في الواجهة
+        function renderTasks(tasks) {
+            const list = document.getElementById('taskList');
+            if (tasks.length === 0) {
+                list.innerHTML = '<li class="empty-state">📭 لا توجد مهام. أضف مهمتك الأولى!</li>';
+            } else {
+                list.innerHTML = tasks.map(task => `
+                    <li class="task-item ${task.completed ? 'completed' : ''} priority-${task.priority || 0}">
+                        <div class="task-info">
+                            <span class="task-title">${task.title}</span>
+                            ${task.priority > 0 ? `<span class="task-priority">🔴 أولوية ${task.priority}</span>` : ''}
+                            ${task.completed ? '<span class="badge">✅ مكتملة</span>' : ''}
+                        </div>
+                        <div class="task-actions">
+                            <button class="btn btn-success" onclick="toggleTask(${task.id}, ${task.completed})">
+                                ${task.completed ? '↩️ إلغاء' : '✅ إنجاز'}
+                            </button>
+                            <button class="btn btn-danger" onclick="deleteTask(${task.id})">🗑️</button>
+                        </div>
+                    </li>
+                `).join('');
+            }
+
+            // تحديث الإحصائيات
+            const total = tasks.length;
+            const completed = tasks.filter(t => t.completed).length;
+            document.getElementById('totalTasks').textContent = total;
+            document.getElementById('completedTasks').textContent = completed;
+            document.getElementById('pendingTasks').textContent = total - completed;
+        }
+
+        // إضافة مهمة جديدة
+        async function addTask() {
+            const input = document.getElementById('taskInput');
+            const title = input.value.trim();
+            if (!title) {
+                alert('يرجى كتابة مهمة');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/tasks', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title })
+                });
+                if (response.ok) {
+                    input.value = '';
+                    loadTasks();
+                } else {
+                    const error = await response.json();
+                    alert('خطأ: ' + error.error);
+                }
+            } catch (error) {
+                console.error('خطأ في إضافة المهمة:', error);
+                alert('حدث خطأ في إضافة المهمة');
+            }
+        }
+
+        // تبديل حالة المهمة (مكتملة / غير مكتملة)
+        async function toggleTask(id, currentStatus) {
+            try {
+                const response = await fetch(`/api/tasks/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ completed: currentStatus ? 0 : 1 })
+                });
+                if (response.ok) {
+                    loadTasks();
+                }
+            } catch (error) {
+                console.error('خطأ في تحديث المهمة:', error);
+                alert('حدث خطأ في تحديث المهمة');
+            }
+        }
+
+        // حذف مهمة
+        async function deleteTask(id) {
+            if (!confirm('هل أنت متأكد من حذف هذه المهمة؟')) return;
+            try {
+                const response = await fetch(`/api/tasks/${id}`, { method: 'DELETE' });
+                if (response.ok) {
+                    loadTasks();
+                }
+            } catch (error) {
+                console.error('خطأ في حذف المهمة:', error);
+                alert('حدث خطأ في حذف المهمة');
+            }
+        }
+
+        // تفعيل الذكاء الاصطناعي لترتيب الأولويات
+        async function prioritizeTasks() {
+            try {
+                const response = await fetch('/api/prioritize', { method: 'POST' });
+                const result = await response.json();
+                alert(`🤖 تم تحديث الأولويات! (تم تحديث ${result.updatedCount || 0} مهمة)`);
+                loadTasks();
+            } catch (error) {
+                console.error('خطأ في تفعيل الذكاء الاصطناعي:', error);
+                alert('حدث خطأ في تفعيل الذكاء الاصطناعي');
+            }
+        }
+
+        // تحميل المهام عند فتح الصفحة
+        loadTasks();
+    </script>
+</body>
+</html>
